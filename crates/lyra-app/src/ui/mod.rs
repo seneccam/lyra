@@ -353,6 +353,7 @@ fn sidebar_version(
         &s.smart_playlists,
         &s.pinned_playlists,
         &s.playlist_order,
+        s.playlists_collapsed,
         s.playlist_menu.as_ref().map(|m| (&m.id, &m.anchor)),
         s.playlist_drag
             .as_ref()

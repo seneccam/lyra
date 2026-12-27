@@ -253,6 +253,9 @@ pub fn sections(s: &Lyra, t: Theme) -> (Option<El>, Option<El>) {
         .w_full()
         .gap(1.0)
         .child(playlists_header(s, t));
+    if s.playlists_collapsed {
+        return (pins, Some(list));
+    }
     for (i, p) in rest_rows.iter().enumerate() {
         list = list.child(playlist_row(s, p, i, rest_rows.len(), t));
     }
@@ -318,9 +321,25 @@ fn playlists_header(s: &Lyra, t: Theme) -> El {
         title_btn = title_btn.fill(t.glass.sel).border(t.hair, rim);
     }
 
+    let (fold_icon, fold_label) = if s.playlists_collapsed {
+        (&icons::CHEVRON_RIGHT, "Show Playlists")
+    } else {
+        (&icons::CHEVRON_DOWN, "Hide Playlists")
+    };
     let actions = row()
         .gap(2.0)
         .center_y()
+        .child(section_action_btn(
+            "playlists-fold",
+            fold_icon,
+            12.0,
+            fold_label,
+            t,
+            |s: &mut Lyra, _tx: &mut Tx| {
+                s.playlists_collapsed = !s.playlists_collapsed;
+                s.save_soon();
+            },
+        ))
         .child(section_action_btn(
             "new-smart-playlist",
             &icons::SLIDERS,

@@ -246,6 +246,8 @@ pub struct Lyra {
     pub back: Vec<Page>,
     pub fwd: Vec<Page>,
     pub sidebar_open: bool,
+    /// The sidebar's Playlists section shows only its header. Pins stay.
+    pub playlists_collapsed: bool,
     /// Transient overlay state when the window is narrow and the sidebar auto-collapses.
     pub sidebar_overlay: bool,
     /// `matched` id of the artwork flying into the page hero (the card that was clicked).
@@ -633,6 +635,7 @@ impl Lyra {
             back: Vec::new(),
             fwd: Vec::new(),
             sidebar_open: saved.sidebar_open,
+            playlists_collapsed: saved.playlists_collapsed,
             sidebar_overlay: false,
             hero_match: None,
             menu: None,

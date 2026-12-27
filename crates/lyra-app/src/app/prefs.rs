@@ -138,6 +138,8 @@ pub struct Saved {
     /// Binaural 7.1.4 HRTF rendering for Dolby Atmos on 2-channel outputs.
     pub spatial_audio: SpatialMode,
     pub sidebar_open: bool,
+    /// The sidebar's Playlists section shows only its header.
+    pub playlists_collapsed: bool,
     pub media_cache_gib: u32,
     /// Play exclusively from pinned downloads, skip network requests, and preserve FairPlay keys.
     pub offline_mode: bool,
@@ -221,6 +223,7 @@ impl Default for Saved {
             atmos_spatial_only: false,
             spatial_audio: SpatialMode::Auto,
             sidebar_open: true,
+            playlists_collapsed: false,
             media_cache_gib: 2,
             offline_mode: false,
             reduce_motion: false,
@@ -280,6 +283,7 @@ impl Lyra {
             atmos_spatial_only: self.atmos_spatial_only,
             spatial_audio: self.spatial_audio,
             sidebar_open: self.sidebar_open,
+            playlists_collapsed: self.playlists_collapsed,
             media_cache_gib: self.media_cache_gib,
             offline_mode: self.offline_mode,
             reduce_motion: self.reduce_motion,
@@ -405,6 +409,7 @@ pub fn saved_from_value(value: &serde_json::Value) -> Saved {
         atmos_spatial_only: field!(atmos_spatial_only),
         spatial_audio: field!(spatial_audio),
         sidebar_open: field!(sidebar_open),
+        playlists_collapsed: field!(playlists_collapsed),
         media_cache_gib: field!(media_cache_gib).min(10),
         offline_mode: field!(offline_mode),
         reduce_motion: field!(reduce_motion),

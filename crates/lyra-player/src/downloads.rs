@@ -33,7 +33,39 @@ pub(super) fn system_store() -> Option<Store> {
 }
 
 pub(super) fn pinned_track_in(store: Option<&Store>, id: &str) -> Result<Option<Track>> {
+    if lyra_local::is_song_id(id) {
+        return local_track(lyra_local::Library::shared(), id).map(Some);
+    }
     store.map_or(Ok(None), |store| store.track(id).map_err(stream_err))
+}
+
+/// A song of the local library as a plain file on disk. Like a pinned upload it needs no
+/// network, account or FairPlay session, so it plays signed out and in Offline Mode.
+pub(super) fn local_track(library: &lyra_local::Library, id: &str) -> Result<Track> {
+    let song = library.song(id).ok_or(Error::SongUnavailable)?;
+    let path = std::path::Path::new(&song.path);
+    if !path.is_file() {
+        return Err(Error::Engine(format!(
+            "{} is not there. Check that its folder or network share is connected.",
+            song.path
+        )));
+    }
+    let url = url::Url::from_file_path(path)
+        .map_err(|()| Error::Engine("invalid local file path".into()))?;
+    Ok(Track {
+        song: lyra_stream::catalog::Song {
+            id: song.id,
+            name: song.title,
+            artist: song.artist,
+            album: song.album,
+            duration_ms: song.duration_ms,
+            enhanced_hls: None,
+            audio_traits: Vec::new(),
+        },
+        variant: lyra_stream::stream::Selected::File { url: url.into() },
+        media: None,
+        aac: None,
+    })
 }
 
 /// Opens a pinned unencrypted library file directly from disk with zero network
@@ -354,6 +386,60 @@ mod tests {
         assert_eq!(decoder.format().rate, 44_100);
         let samples = decoder.next_block().unwrap().expect("decoded PCM frames");
         assert!(!samples.is_empty());
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn local_song_opens_from_its_folder_with_zero_network_and_no_credentials() {
+        let root = temp_dir("local-song");
+        let music = root.join("music");
+        std::fs::create_dir_all(&music).unwrap();
+        std::fs::copy(fixture_m4a(), music.join("song.m4a")).unwrap();
+        let library = lyra_local::Library::open(root.join("local.json"), root.join("data"));
+        library.add_folder(music.to_str().unwrap()).unwrap();
+        assert_eq!(library.scan().songs, 1);
+        let id = library.tracks()[0].id.clone();
+
+        let resolved = local_track(&library, &id).expect("a song of the local library");
+        assert!(resolved.is_library_file());
+        assert!(resolved.is_downloaded());
+        assert_eq!(resolved.local_file_path(), Some(music.join("song.m4a")));
+
+        // No FairPlay account, empty Credentials, Offline Mode enabled.
+        let pb = NativePlayback::with_store(Store::in_dir(root.join("downloads")));
+        pb.set_offline_mode(true);
+        let pref = PlaybackPref::new(QualityPref::HiResLossless, false);
+        let renditions = Renditions::new(pref, Want::Alac { hi_res: true }, resolved);
+        let opened = pb
+            .open_library_file(
+                &id,
+                renditions,
+                Duration::ZERO,
+                OpenStamp { track: 0, seek: 0 },
+                None,
+            )
+            .expect("not superseded")
+            .expect("a local song opens from its folder");
+        assert!(opened.downloaded);
+        assert_eq!(opened.quality.codec, "alac");
+        let mut decoder = opened.decoder;
+        assert!(
+            !decoder
+                .next_block()
+                .unwrap()
+                .expect("decoded PCM")
+                .is_empty()
+        );
+
+        // A share that went away says so instead of asking Apple for the song.
+        std::fs::remove_file(music.join("song.m4a")).unwrap();
+        let gone = local_track(&library, &id).unwrap_err();
+        assert!(gone.to_string().contains("network share"), "{gone}");
+        assert!(matches!(
+            local_track(&library, "local.unknown"),
+            Err(Error::SongUnavailable)
+        ));
 
         let _ = std::fs::remove_dir_all(&root);
     }

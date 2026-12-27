@@ -73,6 +73,7 @@ pub(super) fn page(s: &Lyra, w: f32, own_frame: bool, t: Theme) -> El {
                             Lyra::toggle_offline_mode,
                         )),
                 )
+                .child_opt((!s.be.mock).then(|| local_card(s, t)))
                 .child(rise(quality_card(s, t), 1))
                 .child(rise(super::sound::playback_card(s, t), 2))
                 .child(rise(appearance_card(s, t), 3))
@@ -1164,6 +1165,123 @@ fn desktop_card(s: &Lyra, own_frame: bool, t: Theme) -> El {
         items,
         t,
     )
+}
+
+/// The folders of the local library, with a box to add one.
+fn local_card(s: &Lyra, t: Theme) -> El {
+    let status = if s.local.scanning {
+        status_line(t.amber, "Looking for music…", t)
+    } else if s.local.folders.is_empty() {
+        status_line(t.text3, "No folders yet.", t)
+    } else {
+        let count = match s.local.songs {
+            1 => "1 song".to_owned(),
+            n => format!("{n} songs"),
+        };
+        status_line(t.green, count, t)
+    };
+    let rescan = compact_secondary_btn("local-rescan", "Scan Again", t);
+    let head = row()
+        .key("local-status")
+        .role("status")
+        .w_full()
+        .min_h(36.0)
+        .flex_wrap()
+        .gap(10.0)
+        .center_y()
+        .child(status)
+        .child(maybe_press(rescan, s.local.scanning, |s| {
+            s.scan_local_library(true)
+        }));
+    let mut folders = col().key("local-folders").w_full().gap(6.0);
+    for (i, folder) in s.local.folders.iter().enumerate() {
+        let offline = s.local.offline.contains(folder);
+        let name = folder.clone();
+        folders = folders.child(
+            row()
+                .key(format!("local-folder-{i}"))
+                .w_full()
+                .min_h(36.0)
+                .gap(10.0)
+                .center_y()
+                .child(
+                    col()
+                        .grow(1.0)
+                        .shrink()
+                        .min_w(0.0)
+                        .child(kit::label(folder.as_str(), theme::BODY, t.text))
+                        .child_opt(offline.then(|| {
+                            kit::label_wrap(
+                                "Not connected. Its songs stay in your library and play again when it is back.",
+                                theme::SMALL,
+                                t.amber,
+                            )
+                        })),
+                )
+                .child(
+                    compact_secondary_btn(&format!("local-folder-remove-{i}"), "Remove", t)
+                        .on_press(move |s: &mut Lyra| s.remove_local_folder(&name)),
+                ),
+        );
+    }
+    let field = row()
+        .key("local-folder-box")
+        .grow(1.0)
+        .min_w(200.0)
+        .h(32.0)
+        .px(10.0)
+        .center_y()
+        .radius(8.0)
+        .fill(if t.dark { t.surface_alt } else { t.bg })
+        .border(
+            1.0,
+            if s.local.error.is_some() {
+                t.red
+            } else if t.dark {
+                t.sep
+            } else {
+                Color::BLACK.alpha(0.14)
+            },
+        )
+        .child(
+            text_input(&s.local.input, theme::SMALL)
+                .key("local-folder-input")
+                .label("Folder path")
+                .single_line()
+                .placeholder("Folder path, such as ~/Music or /mnt/nas/music", t.text3)
+                .color(t.text)
+                .grow(1.0)
+                .shrink()
+                .on_edit(|s: &mut Lyra| &mut s.local.input)
+                .on_input_change(|s: &mut Lyra, _| s.local.error = None)
+                .on_submit(|s: &mut Lyra, _tx: &mut rune::Tx| s.add_local_folder()),
+        );
+    let add = row()
+        .key("local-folder-row")
+        .w_full()
+        .flex_wrap()
+        .gap(8.0)
+        .center_y()
+        .child(field)
+        .child(
+            compact_secondary_btn("local-folder-add", "Add Folder", t)
+                .on_press(|s: &mut Lyra| s.add_local_folder()),
+        );
+    settings_card("local-music", t)
+        .child(card_head(
+            "Local Music",
+            "Music files in these folders are part of your library and play without an account or a connection. A folder can be on a mounted network share.",
+            t,
+        ))
+        .child(head)
+        .child_opt((!s.local.folders.is_empty()).then_some(folders))
+        .child(add)
+        .child_opt(
+            s.local
+                .error
+                .as_deref()
+                .map(|msg| kit::label_wrap(msg, theme::SMALL, t.red).key("local-folder-error")),
+        )
 }
 
 fn search_card(s: &Lyra, t: Theme) -> El {

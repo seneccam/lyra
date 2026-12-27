@@ -1335,6 +1335,13 @@ fn fetch_inner(
     offline_mode: bool,
     compute_palette: bool,
 ) -> Option<Decoded> {
+    if template.starts_with("file:") {
+        // A cover of the local library. No other file is read, and nothing is fetched.
+        let bytes = (!be.mock)
+            .then(|| lyra_local::Library::shared().art_bytes(template))
+            .flatten()?;
+        return decode_with_options(&bytes, side, compute_palette);
+    }
     if be.mock {
         return fetch_with_palette(
             |_| None,

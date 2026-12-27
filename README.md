@@ -172,6 +172,25 @@ To set the right sample rate for your DAC, follow the lossless audio guide for
 - **Last.fm (Beta).** Turn on scrobbling in Settings. Lyra queues listens while
   you're offline and sends them when you reconnect.
 
+### Your own music files
+
+Lyra also plays music you own. Open **Settings → Local Music** and add the folders
+that hold it. A folder can be on this computer or on a network share that is mounted
+(NFS, SMB and so on). Your Music folder is in the list to begin with.
+
+- The songs, albums and artists in those folders join your library and search, next to
+  Apple Music. Tags and cover art are read from the files, and a `cover.jpg` or
+  `folder.jpg` beside the songs is used when a file has no cover of its own.
+- A folder icon beside a song's title marks a file of yours. The **Local** button above
+  Songs, Albums and Artists shows only the music from your folders.
+- They play without an Apple account, without a connection, and in Offline Mode.
+- FLAC, ALAC and AAC (`.m4a`), MP3, Ogg Vorbis, WAV and AIFF files are read. Opus and
+  surround files are not played yet.
+- Lyra looks through the folders when it starts and when you press **Scan Again**.
+  When a share is not connected, its songs stay in your library and play again once it
+  is back.
+- Apple Music playlists, lyrics and stations do not take local songs yet.
+
 ### Downloads and offline mode
 
 Save songs, albums or playlists from their menus, then open **Downloaded**.
@@ -348,6 +367,7 @@ crates/
   lyra-audio      Symphonia ALAC/AAC/EC-3 decoder, PipeWire and WASAPI output, standalone CLI
   lyra-mpris      MPRIS and D-Bus on Linux, media controls on Windows
   lyra-scrobble   Last.fm API 2.0 scrobbling with offline queue (Beta)
+  lyra-local      Your own music files: folder scans, tags, cover art
   lyra-app        The `lyra` binary and GPU-accelerated Rune UI
   lyra-cli        Command-line player and interactive terminal (Unix only for the TUI)
 android/          libhybris runtime, linker shim, Android stubs, FairPlay lockfiles

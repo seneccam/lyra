@@ -411,6 +411,8 @@ fn sort_artist_indices(indices: &mut [usize], artists: &[Artist], sort: ArtistSo
 #[derive(Default)]
 pub struct LibraryViewCache {
     generation: u64,
+    /// Show only the music from the local folders in Albums, Songs and Artists.
+    local_only: bool,
     albums: Option<MemoSlot<AlbumSort>>,
     songs: Option<MemoSlot<SongSort>>,
     artists: Option<MemoSlot<ArtistSort>>,
@@ -473,14 +475,37 @@ impl<S: Copy + Eq> MemoSlot<S> {
     }
 }
 
+/// `indices` without the items that are not from the local folders, when `local` is on.
+fn only_local<'a>(
+    mut indices: Vec<usize>,
+    local: bool,
+    id_of: impl Fn(usize) -> &'a String,
+) -> Vec<usize> {
+    if local {
+        indices.retain(|&i| lyra_local::is_local_id(id_of(i)));
+    }
+    indices
+}
+
 impl LibraryViewCache {
     /// Forgets every cached view; the next frame sorts again.
     pub fn clear(&mut self) {
         let next = self.generation.wrapping_add(1);
         *self = Self {
             generation: next,
+            local_only: self.local_only,
             ..Self::default()
         };
+    }
+
+    pub fn local_only(&self) -> bool {
+        self.local_only
+    }
+
+    /// Changing this forgets the cached views, like [`clear`](Self::clear).
+    pub fn set_local_only(&mut self, on: bool) {
+        self.local_only = on;
+        self.clear();
     }
 
     /// Monotonic counter bumped on every [`clear`](Self::clear) so virtualized list
@@ -490,32 +515,35 @@ impl LibraryViewCache {
     }
 
     pub fn albums(&mut self, a: &[Album], s: AlbumSort, d: bool, q: &str) -> Arc<[usize]> {
+        let local = self.local_only;
         MemoSlot::get_or_build(
             &mut self.albums,
             a,
             |x| &x.id,
             (s, d, q),
-            || prepare_album_indices(a, s, d, q),
+            || only_local(prepare_album_indices(a, s, d, q), local, |i| &a[i].id),
         )
     }
 
     pub fn tracks(&mut self, t: &[Track], s: SongSort, d: bool, q: &str) -> Arc<[usize]> {
+        let local = self.local_only;
         MemoSlot::get_or_build(
             &mut self.songs,
             t,
             |x| &x.id,
             (s, d, q),
-            || prepare_track_indices(t, s, d, q),
+            || only_local(prepare_track_indices(t, s, d, q), local, |i| &t[i].id),
         )
     }
 
     pub fn artists(&mut self, a: &[Artist], s: ArtistSort, d: bool, q: &str) -> Arc<[usize]> {
+        let local = self.local_only;
         MemoSlot::get_or_build(
             &mut self.artists,
             a,
             |x| &x.id,
             (s, d, q),
-            || prepare_artist_indices(a, s, d, q),
+            || only_local(prepare_artist_indices(a, s, d, q), local, |i| &a[i].id),
         )
     }
 
@@ -768,6 +796,64 @@ fn orient(order: Ordering, desc: bool) -> Ordering {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_local_switch_leaves_only_music_from_the_folders() {
+        let named = |id: &str, title: &str| Track {
+            id: id.into(),
+            title: title.into(),
+            ..Track::default()
+        };
+        let songs = [
+            named("1440857781", "Apple"),
+            named("local.0a1b", "Mine"),
+            named("i.AbCd1234", "Uploaded"),
+            named("local.9f8e", "Also Mine"),
+        ];
+        let albums = [
+            Album {
+                id: "l.AbCd".into(),
+                title: "Theirs".into(),
+                ..Album::default()
+            },
+            Album {
+                id: "local-album.77".into(),
+                title: "Ours".into(),
+                ..Album::default()
+            },
+        ];
+        let artists = [
+            Artist {
+                id: "local-artist.5".into(),
+                name: "Us".into(),
+                ..Artist::default()
+            },
+            Artist {
+                id: "r.XyZ".into(),
+                name: "Them".into(),
+                ..Artist::default()
+            },
+        ];
+        let mut cache = LibraryViewCache::default();
+        assert_eq!(cache.tracks(&songs, SongSort::Title, false, "").len(), 4);
+        let before = cache.generation();
+
+        cache.set_local_only(true);
+        assert!(cache.generation() != before, "lists on screen are redrawn");
+        // Sorted by title: "Also Mine", then "Mine".
+        assert_eq!(*cache.tracks(&songs, SongSort::Title, false, ""), [3, 1]);
+        assert_eq!(*cache.tracks(&songs, SongSort::Title, false, "also"), [3]);
+        assert_eq!(*cache.albums(&albums, AlbumSort::Title, false, ""), [1]);
+        assert_eq!(*cache.artists(&artists, ArtistSort::Name, false, ""), [0]);
+
+        // Another change to the library keeps the switch on.
+        cache.clear();
+        assert!(cache.local_only());
+        assert_eq!(cache.tracks(&songs, SongSort::Title, false, "").len(), 2);
+
+        cache.set_local_only(false);
+        assert_eq!(cache.tracks(&songs, SongSort::Title, false, "").len(), 4);
+    }
 
     fn track(
         title: &str,

@@ -1744,6 +1744,7 @@ pub(crate) fn song_row(
         tr.is_music_video
             .then(|| text("Video").font(theme::SMALL).color(t.text3)),
     )
+    .child_opt(lyra_local::is_song_id(&tr.id).then(|| kit::local_mark(t)))
     .child_opt(is_unplayed.then(|| unplayed_dot(tr, t)));
 
     let more_key: Rc<str> = Rc::from(format!("more-{}-{}-{i}", in_playlist.unwrap_or("x"), tr.id));

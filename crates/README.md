@@ -14,6 +14,8 @@ lyra-app (Rune GPU UI)
         ├── lyra-fairplay (FairPlay sign-in, leases, and keys via libhybris)
         └── lyra-audio    (Symphonia ALAC/AAC decoder + PipeWire output)
 
+lyra-local    (Local music folders: scans, tags, covers; adds them to the Catalog and
+               hands the player their file paths)
 lyra-mpris    (Linux MPRIS2 D-Bus media controls)
 lyra-scrobble (Optional Last.fm scrobbling with offline queue)
 ```
@@ -29,6 +31,7 @@ lyra-scrobble (Optional Last.fm scrobbling with offline queue)
 | `lyra-apple` | `AppleMusic: Catalog` over Apple's amp-api (Home, Radio, Search, Library, Albums, Artists, Playlists, Favorites, synchronized TTML lyrics) using blocking `ureq`. |
 | `lyra-player` | `NativePlayback: Playback` coordinating streaming, gapless prefetch, adaptive quality switching, offline downloads, output selection, and FairPlay account control. |
 | `lyra-mpris` | Linux MPRIS2 D-Bus media controls (`org.mpris.MediaPlayer2.lyra`) over blocking `zbus`. No-op stub on non-Linux targets. |
+| `lyra-local` | The user's own music files. `Library` scans the folders in `~/.config/lyra/local.json`, reads tags and cover art, and keeps an index in `~/.local/share/lyra/local/`. `WithLocal` wraps a `Catalog` and adds those songs, albums and artists (`local.*`, `local-album.*`, `local-artist.*` ids) to its library and search. `lyra-player` opens a `local.*` song from its path, with no network, account or FairPlay. |
 | `lyra-scrobble` | Optional Last.fm scrobbling over blocking `ureq` with an offline retry queue in `~/.local/state/lyra`. |
 | [`lyra-app`](lyra-app/README.md) | The `lyra` desktop binary and its Rune UI. Talks strictly to `lyra-core` traits; `--mock` runs on `lyra_core::mock`. |
 

@@ -10,6 +10,7 @@ members = [
     "crates/lyra-apple",
     "crates/lyra-mpris",
     "crates/lyra-scrobble",
+    "crates/lyra-local",
     "crates/lyra-app",
     "crates/lyra-cli",
 ]
@@ -35,6 +36,7 @@ lyra-audio = { path = "crates/lyra-audio" }
 lyra-player = { path = "crates/lyra-player" }
 lyra-mpris = { path = "crates/lyra-mpris" }
 lyra-scrobble = { path = "crates/lyra-scrobble" }
+lyra-local = { path = "crates/lyra-local" }
 
 # Rune: pinned dev rev. Every Rune line must use the same URL and rev (crates/rune/README.md
 # "Depending on Rune").

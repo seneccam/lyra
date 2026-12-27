@@ -57,12 +57,20 @@ const fn choice(
     }
 }
 
+/// The Local switch, once there is local music to show. It stays while it is on, so it can
+/// always be turned off.
+fn local_only_switch(s: &Lyra, t: Theme) -> Option<El> {
+    let on = s.local_only();
+    (on || s.local.songs > 0).then(|| kit::local_only_btn(on, t))
+}
+
 fn count_label(n: usize, (singular, plural): (&str, &str)) -> String {
     format!("{n} {}", if n == 1 { singular } else { plural })
 }
 
 #[allow(clippy::too_many_arguments)]
 fn filtered_page<T>(
+    s: &Lyra,
     tab: LibTab,
     title: &str,
     unit: (&str, &str),
@@ -91,7 +99,8 @@ fn filtered_page<T>(
         .gap(kit::TOOLBAR_GAP)
         .items_start()
         .child(filter)
-        .child(sort_menu(tab, sort_label, sort_desc, t));
+        .child(sort_menu(tab, sort_label, sort_desc, t))
+        .child_opt(local_only_switch(s, t));
     shell(title, subtitle.as_deref(), Some(tools), body, t)
 }
 
@@ -113,6 +122,7 @@ fn albums(s: &Lyra, w: f32, t: Theme) -> El {
         t,
     );
     filtered_page(
+        s,
         LibTab::Albums,
         "Albums",
         ("album", "albums"),
@@ -198,6 +208,7 @@ fn songs(s: &Lyra, w: f32, t: Theme) -> El {
             s.library_sort.songs_desc,
             t,
         ))
+        .child_opt(local_only_switch(s, t))
         .child(find_dups);
     shell("Songs", subtitle.as_deref(), Some(tools), body, t)
 }
@@ -366,6 +377,7 @@ fn artists(s: &Lyra, w: f32, t: Theme) -> El {
         t,
     );
     filtered_page(
+        s,
         LibTab::Artists,
         "Artists",
         ("artist", "artists"),

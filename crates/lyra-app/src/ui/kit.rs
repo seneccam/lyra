@@ -801,6 +801,47 @@ pub fn explicit_mark_light() -> El {
     explicit_badge(Color::WHITE.alpha(0.18), Color::WHITE.alpha(0.75))
 }
 
+/// Marks a song that plays from a file in one of the local folders.
+pub fn local_mark(t: Theme) -> El {
+    el().size(14.0, 14.0)
+        .center()
+        .role("img")
+        .label("On this computer")
+        .child(ic(&icons::FOLDER, 13.0, t.text3))
+}
+
+/// Toolbar switch for showing only the music from the local folders.
+pub fn local_only_btn(on: bool, t: Theme) -> El {
+    let (ink, edge) = if on {
+        (t.accent_text, t.accent)
+    } else {
+        (t.text, t.sep)
+    };
+    row()
+        .key("btn-local-only")
+        .h(TOOLBAR_H)
+        .px(11.0)
+        .gap(6.0)
+        .center_y()
+        .justify_center()
+        .radius(TOOLBAR_R)
+        .continuous_corners()
+        .fill(if on { t.accent.alpha(0.14) } else { t.surface })
+        .border(t.hair, edge)
+        .role("switch")
+        .label("Show only local music")
+        .checked(on)
+        .focusable(true)
+        .cursor(Cursor::Pointer)
+        .hover(t.hover)
+        .press(t.press)
+        .press_scale(0.98)
+        .motion(theme::SNAP)
+        .child(ic(&icons::FOLDER, 13.0, if on { ink } else { t.text2 }))
+        .child(label("Local", theme::SMALL_STRONG, ink))
+        .on_press(|s: &mut crate::app::Lyra| s.toggle_local_only())
+}
+
 pub fn title_with_explicit(
     title: &str,
     font: TextStyle,

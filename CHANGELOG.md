@@ -7,6 +7,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- Lyra plays your own music files. Add folders under **Settings → Local Music**, on this computer or on a mounted network share, and their songs, albums and artists join your library next to Apple Music. They play without an Apple account and in Offline Mode. FLAC, ALAC, AAC (`.m4a`), MP3, Ogg Vorbis, WAV and AIFF files are read, with their tags and cover art. When a share is not connected, its songs stay in the library and play again once it is back.
+- Songs from your folders have a small folder icon beside their title. The **Local** button above Songs, Albums and Artists shows only the music from your folders.
+
 ## [0.7.2] - 2026-12-27
 
 ### Changed

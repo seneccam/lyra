@@ -74,7 +74,10 @@ impl Backend {
         let apple = lyra_apple::AppleMusic::new(creds);
         let native = Arc::new(lyra_player::NativePlayback::new_with_offline(offline_mode));
         Self {
-            catalog: Arc::new(apple.clone()),
+            catalog: Arc::new(lyra_local::WithLocal::new(
+                Arc::new(apple.clone()),
+                lyra_local::Library::shared().clone(),
+            )),
             playback: native.clone(),
             mock: false,
             volume: Arc::default(),

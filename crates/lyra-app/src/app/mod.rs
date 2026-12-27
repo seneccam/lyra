@@ -32,6 +32,7 @@ mod catalog;
 mod desktop;
 pub mod downloads;
 mod duplicates;
+mod local;
 mod lyrics;
 mod playback;
 mod playlist_edit;
@@ -48,6 +49,7 @@ mod updates;
 pub use account::{AccountUi, DrmUi, SettingsState};
 pub use desktop::FrameLaunch;
 pub use duplicates::DuplicateState;
+pub use local::LocalUi;
 pub use playlists::{PlaylistDrag, PlaylistMenu, apply_track_order, is_favorite_songs};
 pub use prefs::{Appearance, PlaybarStyle, Saved, SidebarLogo, WindowFrame, load_saved};
 pub use scrobble::{LastFmState, LastFmStatus};
@@ -505,6 +507,8 @@ pub struct Lyra {
     /// Most recently applied custom lyrics font (kept in quick-cycle rotation).
     pub last_custom_lyrics_font: Option<&'static str>,
     pub(crate) custom_fonts_loaded: bool,
+    /// Music on this computer: its folders and scans.
+    pub local: LocalUi,
     pub saved: Saved,
     /// Earliest `clock` time to flush coalesced prefs changes (`None` when clean).
     pub(super) prefs_save_at: Option<f64>,
@@ -799,6 +803,7 @@ impl Lyra {
             custom_font_families: Vec::new(),
             last_custom_lyrics_font: saved.lyrics_font.custom_name(),
             custom_fonts_loaded: false,
+            local: LocalUi::default(),
             window: saved.window,
             mini: MiniState {
                 active: saved.miniplayer,
@@ -1340,6 +1345,7 @@ impl Lyra {
         }
         self.prefetch_startup_art();
         self.boot_downloads();
+        self.boot_local_library();
         self.restore_account();
         self.boot_scrobble();
         self.boot_updates();

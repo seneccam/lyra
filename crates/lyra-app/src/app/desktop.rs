@@ -269,6 +269,7 @@ impl Lyra {
             }
         }
         self.sync_tray();
+        self.sync_hypr(tx);
         self.save_soon();
     }
 
@@ -280,6 +281,7 @@ impl Lyra {
         if self.mini.active {
             tx.resize_window(self.mini.target_size());
         }
+        self.sync_hypr(tx);
         self.save_soon();
     }
 
@@ -304,6 +306,7 @@ impl Lyra {
             if self.mini.active {
                 tx.resize_window(self.mini.target_size());
             }
+            self.sync_hypr(tx);
         }
     }
 
@@ -331,6 +334,23 @@ impl Lyra {
         self.sync_tray();
         self.sync_keep_awake();
         self.sync_discord();
+        self.sync_hypr(tx);
+    }
+
+    /// On Hyprland, floats the MiniPlayer at its size and pins it while "Keep on top" is on,
+    /// then tiles the window again. Only a real window has a handle. The MiniPlayer's own
+    /// changes call this at once, because a window on a hidden workspace is not polled.
+    fn sync_hypr(&mut self, tx: &mut Tx) {
+        if self.sync || self.window_handle.is_none() {
+            return;
+        }
+        let want = self
+            .mini
+            .active
+            .then(|| crate::hypr::Want::new(self.mini.target_size(), self.mini.on_top));
+        if self.hypr.sync(want) {
+            tx.wake_after(crate::hypr::RETRY_AFTER);
+        }
     }
 
     pub fn toggle_discord(&mut self) {

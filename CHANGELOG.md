@@ -12,6 +12,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The arrow beside **Playlists** in the sidebar hides and shows the list of playlists. Pinned playlists stay, and Lyra remembers the choice.
 - Songs from your folders have a small folder icon beside their title. The **Local** button above Songs, Albums and Artists shows only the music from your folders.
 
+### Fixed
+- On Hyprland, the MiniPlayer opens as a small floating window and goes back to its tile when you leave it. It used to fill the whole tile. "Keep on top" pins it above your other windows on every workspace.
+
 ## [0.7.2] - 2026-12-27
 
 ### Changed

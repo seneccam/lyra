@@ -522,6 +522,8 @@ pub struct Lyra {
     pub window_focused: bool,
     /// Compact MiniPlayer state (square artwork or strip, always-on-top, drawer).
     pub mini: MiniState,
+    /// Floats and pins the MiniPlayer's window on Hyprland.
+    pub hypr: crate::hypr::MiniWindow,
     /// Desktop track-change notifications toggle (off by default).
     pub notifications: bool,
     pub discord_presence: bool,
@@ -827,6 +829,7 @@ impl Lyra {
             saved,
             prefs_save_at: None,
             window_handle: None,
+            hypr: Default::default(),
             window_focused: true,
             notifier: Notifier::default(),
             last_notified_track: None,

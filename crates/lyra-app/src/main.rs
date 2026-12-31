@@ -25,6 +25,7 @@ mod custom_fonts;
 mod custom_theme;
 mod discord;
 mod duplicates;
+mod hypr;
 mod icons;
 mod keep_awake;
 mod keys;

@@ -22,6 +22,7 @@ pub(super) fn page(s: &Lyra, tab: LibTab, w: f32, t: Theme) -> El {
         LibTab::Albums => albums(s, w, t),
         LibTab::Songs => songs(s, w, t),
         LibTab::Downloaded => super::downloads::page(s, w, t),
+        LibTab::Local => local(s, t),
         LibTab::Recent => collection(
             s,
             "Recently added",
@@ -62,6 +63,52 @@ const fn choice(
 fn local_only_switch(s: &Lyra, t: Theme) -> Option<El> {
     let on = s.local_only();
     (on || s.local.songs > 0).then(|| kit::local_only_btn(on, t))
+}
+
+/// The Local page: the folders of your own music, and ways into the music found in them.
+fn local(s: &Lyra, t: Theme) -> El {
+    if !s.has_local_library() {
+        let note = kit::label_wrap(
+            "Your folders are not read while Lyra runs on demo data.",
+            theme::BODY,
+            t.text2,
+        )
+        .key("local-demo-note");
+        return shell("Local", None, None, note, t);
+    }
+    let songs = s.local.songs;
+    let subtitle = (songs > 0).then(|| count_label(songs, ("song", "songs")));
+    let open = |key: &str, title: &str, tab: LibTab| {
+        super::settings::compact_secondary_btn(key, title, t)
+            .on_press(move |s: &mut Lyra| s.show_local(tab))
+    };
+    let tools = (songs > 0).then(|| {
+        row()
+            .key("local-open")
+            .w_full()
+            .flex_wrap()
+            .gap(kit::TOOLBAR_GAP)
+            .center_y()
+            .child(open("local-open-songs", "Songs", LibTab::Songs))
+            .child(open("local-open-albums", "Albums", LibTab::Albums))
+            .child(open("local-open-artists", "Artists", LibTab::Artists))
+    });
+    let hint = (songs == 0 && !s.local.scanning).then(|| {
+        kit::label_wrap(
+            "No music files were found yet. Add the folder that holds your music, or put music in a folder listed here, then press Scan Again.",
+            theme::BODY,
+            t.text2,
+        )
+        .key("local-empty-hint")
+    });
+    let body = col()
+        .key("local-page")
+        .w_full()
+        .max_w(760.0)
+        .gap(14.0)
+        .child_opt(hint)
+        .child(super::settings::local_card(s, t));
+    shell("Local", subtitle.as_deref(), tools, body, t)
 }
 
 fn count_label(n: usize, (singular, plural): (&str, &str)) -> String {

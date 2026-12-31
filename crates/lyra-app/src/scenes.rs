@@ -69,6 +69,7 @@ pub static SCENES: &[Scene] = &[
     }),
     ("library-made-for-you", |s| lib(s, LibTab::MadeForYou)),
     ("library-playlists", |s| lib(s, LibTab::Playlists)),
+    ("library-local", |s| lib(s, LibTab::Local)),
     ("now-playing", np13),
     ("now-playing-break", |s| now_playing(s, 8_500.0, None)),
     ("now-playing-queue", |s| {

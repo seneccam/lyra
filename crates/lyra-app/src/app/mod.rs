@@ -69,6 +69,8 @@ pub enum LibTab {
     MadeForYou,
     Playlists,
     Downloaded,
+    /// The folders of your own music files.
+    Local,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

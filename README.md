@@ -174,7 +174,7 @@ To set the right sample rate for your DAC, follow the lossless audio guide for
 
 ### Your own music files
 
-Lyra also plays music you own. Open **Settings → Local Music** and add the folders
+Lyra also plays music you own. Open **Local** in the sidebar, or **Settings → Local Music**, and add the folders
 that hold it. A folder can be on this computer or on a network share that is mounted
 (NFS, SMB and so on). Your Music folder is in the list to begin with.
 

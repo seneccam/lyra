@@ -31,9 +31,15 @@ impl Lyra {
         self.lib_view_cache.get_mut().set_local_only(on);
     }
 
+    /// Opens Songs, Albums or Artists with only the music from the local folders.
+    pub fn show_local(&mut self, tab: super::LibTab) {
+        self.lib_view_cache.get_mut().set_local_only(true);
+        self.go(super::Page::Library(tab));
+    }
+
     /// Whether this launch has a local library. Mock and headless mock runs do not read the
     /// user's folders.
-    fn has_local_library(&self) -> bool {
+    pub fn has_local_library(&self) -> bool {
         !self.be.mock
     }
 

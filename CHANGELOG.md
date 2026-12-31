@@ -11,6 +11,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Lyra plays your own music files. Add folders under **Settings → Local Music**, on this computer or on a mounted network share, and their songs, albums and artists join your library next to Apple Music. They play without an Apple account and in Offline Mode. FLAC, ALAC, AAC (`.m4a`), MP3, Ogg Vorbis, WAV and AIFF files are read, with their tags and cover art. When a share is not connected, its songs stay in the library and play again once it is back.
 - The arrow beside **Playlists** in the sidebar hides and shows the list of playlists. Pinned playlists stay, and Lyra remembers the choice.
 - Songs from your folders have a small folder icon beside their title. The **Local** button above Songs, Albums and Artists shows only the music from your folders.
+- **Local** in the sidebar opens a page for your own music: the folders Lyra reads, a box to add one, **Scan Again**, and buttons that open Songs, Albums and Artists with only your files. It is there before any music is found.
 
 ### Fixed
 - On Hyprland, the MiniPlayer opens as a small floating window and goes back to its tile when you leave it. It used to fill the whole tile. "Keep on top" pins it above your other windows on every workspace.

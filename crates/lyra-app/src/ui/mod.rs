@@ -615,7 +615,7 @@ const BROWSE_NAV: [(&str, &str, &rune::Icon, Page); 3] = [
     ("nav-radio", "Radio", &icons::RADIO, Page::Radio),
 ];
 
-const LIBRARY_NAV: [(&str, &str, &rune::Icon, Page); 6] = [
+const LIBRARY_NAV: [(&str, &str, &rune::Icon, Page); 7] = [
     (
         "nav-recent",
         "Recently added",
@@ -651,6 +651,12 @@ const LIBRARY_NAV: [(&str, &str, &rune::Icon, Page); 6] = [
         "Downloaded",
         &icons::DOWNLOAD,
         Page::Library(LibTab::Downloaded),
+    ),
+    (
+        "nav-local",
+        "Local",
+        &icons::FOLDER,
+        Page::Library(LibTab::Local),
     ),
 ];
 
@@ -1407,6 +1413,27 @@ mod tests {
     }
 
     #[test]
+    fn sidebar_local_row_opens_the_local_page() {
+        let mut app = Lyra::new(Backend::mock(), Saved::default());
+        app.sync = true;
+        app.boot();
+
+        let mut rt = Runtime::new(app, view, (1440.0, 900.0), Env::default());
+        rt.frame(0.0);
+        rt.frame(0.1);
+
+        rt.click("nav-local");
+        rt.frame(0.1);
+        assert_eq!(rt.state.page, Page::Library(LibTab::Local));
+        // Demo data never reads the user's folders, so the page says so.
+        assert!(rt.find("local-demo-note").is_some());
+
+        rt.state.show_local(LibTab::Songs);
+        assert!(rt.state.local_only());
+        assert_eq!(rt.state.page, Page::Library(LibTab::Songs));
+    }
+
+    #[test]
     fn toast_kinds_wrap_within_narrow_windows_and_stay_visible_in_miniplayer_strip() {
         let mut app = Lyra::new(Backend::mock(), Saved::default());
         app.sync = true;
@@ -1463,7 +1490,8 @@ mod tests {
         app.boot();
         app.sidebar_overlay = true;
 
-        let mut rt = Runtime::new(app, view, (640.0, 600.0), Env::default());
+        // Tall enough that the first playlist is on screen below the Library rows.
+        let mut rt = Runtime::new(app, view, (640.0, 640.0), Env::default());
         rt.frame(0.0);
         assert!(rt.find("sidebar").is_some());
         assert!(rt.find("nav-pl-pl-0").is_some());

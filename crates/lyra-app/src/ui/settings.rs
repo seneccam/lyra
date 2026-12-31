@@ -394,7 +394,7 @@ fn segmented_two<T: Copy + Eq + Send + Sync + 'static>(
         .child(segs)
 }
 
-fn compact_secondary_btn(key: &str, title: &str, t: Theme) -> El {
+pub(super) fn compact_secondary_btn(key: &str, title: &str, t: Theme) -> El {
     row()
         .key(key)
         .h(32.0)
@@ -1168,7 +1168,7 @@ fn desktop_card(s: &Lyra, own_frame: bool, t: Theme) -> El {
 }
 
 /// The folders of the local library, with a box to add one.
-fn local_card(s: &Lyra, t: Theme) -> El {
+pub(super) fn local_card(s: &Lyra, t: Theme) -> El {
     let status = if s.local.scanning {
         status_line(t.amber, "Looking for music…", t)
     } else if s.local.folders.is_empty() {

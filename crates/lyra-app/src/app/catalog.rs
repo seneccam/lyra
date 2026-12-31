@@ -223,6 +223,7 @@ impl Lyra {
             Page::Library(LibTab::Songs) => self.lib_songs = Load::Idle,
             Page::Library(LibTab::Downloaded) => self.downloads.collections = Load::Idle,
             Page::Library(LibTab::Playlists) => self.lib_playlists = Load::Idle,
+            Page::Library(LibTab::Local) => {}
             // The list, or only the artist beside it.
             Page::Library(LibTab::Artists) if load_kept(&self.lib_artists) => {}
             Page::Library(LibTab::Artists) => self.lib_artists = Load::Idle,
@@ -644,6 +645,8 @@ impl Lyra {
             Page::Library(LibTab::MadeForYou) => self.load_made_for_you(),
             Page::Library(LibTab::Playlists) => self.load_library_playlists(),
             Page::Library(LibTab::Downloaded) => self.refresh_downloads(),
+            // The folders are scanned at startup and from the page's own button.
+            Page::Library(LibTab::Local) => {}
             Page::Album(id) => self.load_album(id),
             Page::Playlist(id) => self.load_playlist(id),
             Page::SmartPlaylist(id) => self.ensure_smart_playlist_sources(id),

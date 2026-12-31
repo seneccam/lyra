@@ -262,7 +262,7 @@ impl Lyra {
             LibTab::Artists => self.lib_artists.ready().is_some(),
             LibTab::Songs => self.lib_songs.ready().is_some(),
             LibTab::MadeForYou => self.made_for_you.ready().is_some(),
-            LibTab::Playlists | LibTab::Downloaded => false,
+            LibTab::Playlists | LibTab::Downloaded | LibTab::Local => false,
         }
     }
 
@@ -273,7 +273,7 @@ impl Lyra {
             LibTab::Artists => self.load_library_artists(),
             LibTab::Songs => self.load_library_songs(),
             LibTab::MadeForYou => self.load_made_for_you(),
-            LibTab::Playlists | LibTab::Downloaded => {}
+            LibTab::Playlists | LibTab::Downloaded | LibTab::Local => {}
         }
     }
 
